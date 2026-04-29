@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>360µµ ÀÚÀ¯ È¸Àü ½Ã°ø°£ ½Ã¹Ä·¹ÀÌÅÍ (°İÀÚ °­Á¶)</title>
+    <title>360ë„ ììœ  íšŒì „ ì‹œê³µê°„ ì‹œë®¬ë ˆì´í„° (ê²©ì ê°•ì¡°)</title>
     <style>
         body { margin: 0; overflow: hidden; background-color: #050508; font-family: sans-serif; }
         #ui-container {
@@ -32,31 +32,31 @@
 <body>
 
     <div id="info">
-        <h3>?? ¹«Á¦ÇÑ 360µµ È¸Àü ½Ã¹Ä·¹ÀÌÅÍ</h3>
-        °İÀÚ 5Ä­¸¶´Ù ÁÖÈ²»öÀ¸·Î ¸ŞÀÎ »À´ë°¡ Ç¥½ÃµË´Ï´Ù.<br>
-        »óÇÏ °¢µµ Á¦ÇÑ ¾øÀÌ ¿ìÁÖ °ø°£À» ÀÚÀ¯·Ó°Ô ºñÇàÇÏ¸ç<br>
-        ½Ã°ø°£ÀÇ °î·üÀ» °üÂûÇÒ ¼ö ÀÖ½À´Ï´Ù.<br>
-        (¸¶¿ì½º ¿ŞÂÊ: È¸Àü | ÈÙ: ÁÜ | ¿À¸¥ÂÊ: ÀÌµ¿)
+        <h3>?? ë¬´ì œí•œ 360ë„ íšŒì „ ì‹œë®¬ë ˆì´í„°</h3>
+        ê²©ì 5ì¹¸ë§ˆë‹¤ ì£¼í™©ìƒ‰ìœ¼ë¡œ ë©”ì¸ ë¼ˆëŒ€ê°€ í‘œì‹œë©ë‹ˆë‹¤.<br>
+        ìƒí•˜ ê°ë„ ì œí•œ ì—†ì´ ìš°ì£¼ ê³µê°„ì„ ììœ ë¡­ê²Œ ë¹„í–‰í•˜ë©°<br>
+        ì‹œê³µê°„ì˜ ê³¡ë¥ ì„ ê´€ì°°í•  ìˆ˜ ìˆìŠµë‹ˆë‹¤.<br>
+        (ë§ˆìš°ìŠ¤ ì™¼ìª½: íšŒì „ | íœ : ì¤Œ | ì˜¤ë¥¸ìª½: ì´ë™)
     </div>
 
     <div id="ui-container">
         <div class="control-group">
-            <label for="massSlider">Áß½É Áú·®: <span id="massValue">80</span></label>
+            <label for="massSlider">ì¤‘ì‹¬ ì§ˆëŸ‰: <span id="massValue">80</span></label>
             <input type="range" id="massSlider" min="10" max="250" value="80">
         </div>
         <div class="control-group">
-            <button id="addPlanetBtn">Çà¼º Ãß°¡</button>
+            <button id="addPlanetBtn">í–‰ì„± ì¶”ê°€</button>
         </div>
         <div class="control-group">
-            <button id="resetPlanetsBtn">Çà¼º Á¦°Å</button>
+            <button id="resetPlanetsBtn">í–‰ì„± ì œê±°</button>
         </div>
         <div class="control-group">
-            <button id="resetViewBtn">½ÃÁ¡ ÃÊ±âÈ­</button>
+            <button id="resetViewBtn">ì‹œì  ì´ˆê¸°í™”</button>
         </div>
     </div>
 
     <script>
-        // 1. ±âº» ¼³Á¤
+        // 1. ê¸°ë³¸ ì„¤ì •
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x050508, 0.007);
 
@@ -68,7 +68,7 @@
         renderer.setPixelRatio(window.devicePixelRatio);
         document.body.appendChild(renderer.domElement);
 
-        // [º¯°æ ÇÙ½É] TrackballControls ¼³Á¤
+        // [ë³€ê²½ í•µì‹¬] TrackballControls ì„¤ì •
         const controls = new THREE.TrackballControls(camera, renderer.domElement);
         controls.rotateSpeed = 2.0;
         controls.zoomSpeed = 1.2;
@@ -76,13 +76,13 @@
         controls.staticMoving = false;
         controls.dynamicDampingFactor = 0.15;
 
-        // Á¶¸í
+        // ì¡°ëª…
         scene.add(new THREE.AmbientLight(0xffffff, 0.4));
         const pointLight = new THREE.PointLight(0xffffff, 1.2);
         pointLight.position.set(0, 50, 0);
         scene.add(pointLight);
 
-        // 2. µ¥ÀÌÅÍ °ü¸®
+        // 2. ë°ì´í„° ê´€ë¦¬
         const planets = [];
         const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
 
@@ -93,42 +93,42 @@
             return { mesh, mass, baseX: x, baseY: y, baseZ: z };
         }
 
-        // ÃÊ±â Çà¼ºµé
-        planets.push(createPlanet(10, 0, 0, 0, 0x00ffff)); // Áß½É
-        //planets.push(createPlanet(60, -35, 10, 20, 0xff00ff)); // ºĞÈ«
+        // ì´ˆê¸° í–‰ì„±ë“¤
+        planets.push(createPlanet(10, 0, 0, 0, 0x00ffff)); // ì¤‘ì‹¬
+        //planets.push(createPlanet(60, -35, 10, 20, 0xff00ff)); // ë¶„í™
 
-        // 3. 3D °İÀÚ »ı¼º (5¹øÂ° ¼± °­Á¶ ±â´É Ãß°¡)
+        // 3. 3D ê²©ì ìƒì„± (5ë²ˆì§¸ ì„  ê°•ì¡° ê¸°ëŠ¥ ì¶”ê°€)
         const gridSize = 64; 
         const spacing = 5;   
         const offset = (gridSize * spacing) / 2;
         
         const gridGeometry = new THREE.BufferGeometry();
         const basePositions = [];
-        const colors = []; // Á¤Á¡ÀÇ »ö»óÀ» ´ãÀ» ¹è¿­
+        const colors = []; // ì •ì ì˜ ìƒ‰ìƒì„ ë‹´ì„ ë°°ì—´
 
-        const colorBase = new THREE.Color(0x4477aa);   // ±âº» »ö»ó: Çª¸¥ºû
-        const colorMajor = new THREE.Color(0xffaa00);  // 5¹øÂ° ¼± »ö»ó: ÁÖÈ²ºû (´ëºñ»ö)
+        const colorBase = new THREE.Color(0x4477aa);   // ê¸°ë³¸ ìƒ‰ìƒ: í‘¸ë¥¸ë¹›
+        const colorMajor = new THREE.Color(0xffaa00);  // 5ë²ˆì§¸ ì„  ìƒ‰ìƒ: ì£¼í™©ë¹› (ëŒ€ë¹„ìƒ‰)
 
         for (let x = 0; x < gridSize; x++) {
             for (let y = 0; y < gridSize; y++) {
                 for (let z = 0; z < gridSize; z++) {
                     const px = x * spacing - offset, py = y * spacing - offset, pz = z * spacing - offset;
                     
-                    // XÃà ¼±ºĞ Ãß°¡ (Y¿Í Z°¡ ¸ğµÎ 5ÀÇ ¹è¼öÀÏ ¶§ °­Á¶)
+                    // Xì¶• ì„ ë¶„ ì¶”ê°€ (Yì™€ Zê°€ ëª¨ë‘ 5ì˜ ë°°ìˆ˜ì¼ ë•Œ ê°•ì¡°)
                     if (x < gridSize - 1) {
                         basePositions.push(px, py, pz, px + spacing, py, pz);
                         const isMajor = (y % 3 === 0 && z % 3 === 0);
                         const c = isMajor ? colorMajor : colorBase;
-                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b); // ¼±ÀÇ ¾ç ³¡Á¡¿¡ »ö»ó ÁöÁ¤
+                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b); // ì„ ì˜ ì–‘ ëì ì— ìƒ‰ìƒ ì§€ì •
                     }
-                    // YÃà ¼±ºĞ Ãß°¡ (X¿Í Z°¡ ¸ğµÎ 5ÀÇ ¹è¼öÀÏ ¶§ °­Á¶)
+                    // Yì¶• ì„ ë¶„ ì¶”ê°€ (Xì™€ Zê°€ ëª¨ë‘ 5ì˜ ë°°ìˆ˜ì¼ ë•Œ ê°•ì¡°)
                     if (y < gridSize - 1) {
                         basePositions.push(px, py, pz, px, py + spacing, pz);
                         const isMajor = (x % 3 === 0 && z % 3 === 0);
                         const c = isMajor ? colorMajor : colorBase;
                         colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
                     }
-                    // ZÃà ¼±ºĞ Ãß°¡ (X¿Í Y°¡ ¸ğµÎ 5ÀÇ ¹è¼öÀÏ ¶§ °­Á¶)
+                    // Zì¶• ì„ ë¶„ ì¶”ê°€ (Xì™€ Yê°€ ëª¨ë‘ 5ì˜ ë°°ìˆ˜ì¼ ë•Œ ê°•ì¡°)
                     if (z < gridSize - 1) {
                         basePositions.push(px, py, pz, px, py, pz + spacing);
                         const isMajor = (x % 3 === 0 && y % 3 === 0);
@@ -140,14 +140,14 @@
         }
         
         gridGeometry.setAttribute('position', new THREE.Float32BufferAttribute(basePositions, 3));
-        gridGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); // »ö»ó ¼Ó¼º µî·Ï
+        gridGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); // ìƒ‰ìƒ ì†ì„± ë“±ë¡
         
-        // vertexColors: true ¿É¼ÇÀ¸·Î ¼±¸¶´Ù ´Ù¸¥ »ö»óÀÌ ³ªÅ¸³ª°Ô ÇÕ´Ï´Ù.
+        // vertexColors: true ì˜µì…˜ìœ¼ë¡œ ì„ ë§ˆë‹¤ ë‹¤ë¥¸ ìƒ‰ìƒì´ ë‚˜íƒ€ë‚˜ê²Œ í•©ë‹ˆë‹¤.
         const gridMaterial = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.45 });
         const gridLines = new THREE.LineSegments(gridGeometry, gridMaterial);
         scene.add(gridLines);
 
-        // 4. ¹°¸® °è»ê ·ÎÁ÷
+        // 4. ë¬¼ë¦¬ ê³„ì‚° ë¡œì§
         function getDistortedPos(bx, by, bz) {
             let tx = bx, ty = by, tz = bz;
             planets.forEach(p => {
@@ -176,7 +176,7 @@
             });
         }
 
-        // 5. ÀÌº¥Æ®
+        // 5. ì´ë²¤íŠ¸
         document.getElementById('massSlider').addEventListener('input', (e) => {
             planets[0].mass = parseFloat(e.target.value);
             document.getElementById('massValue').innerText = planets[0].mass;
@@ -207,10 +207,10 @@
 
         update();
 
-        // 6. ·»´õ¸µ ·çÇÁ (controls.update()°¡ ¹İµå½Ã ÇÊ¿äÇÕ´Ï´Ù)
+        // 6. ë Œë”ë§ ë£¨í”„ (controls.update()ê°€ ë°˜ë“œì‹œ í•„ìš”í•©ë‹ˆë‹¤)
         function animate() {
             requestAnimationFrame(animate);
-            controls.update(); // TrackballControlsÀÇ ÇÙ½É
+            controls.update(); // TrackballControlsì˜ í•µì‹¬
             renderer.render(scene, camera);
         }
         animate();

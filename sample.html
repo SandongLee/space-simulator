@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>360도 자유 회전 시공간 시뮬레이터 (격자 강조)</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #050508; font-family: sans-serif; }
+        #ui-container {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 15, 25, 0.85); padding: 20px 30px; border-radius: 12px;
+            color: #fff; display: flex; gap: 25px; align-items: center; border: 1px solid #334;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 100; backdrop-filter: blur(5px);
+        }
+        .control-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        label { font-size: 14px; color: #aaa; }
+        span { color: #ffaa00; font-weight: bold; }
+        button {
+            background: #2a2a3a; color: #ffaa00; border: 1px solid #445; padding: 10px 16px;
+            border-radius: 6px; cursor: pointer; transition: all 0.3s ease; font-weight: bold;
+        }
+        button:hover { background: #ffaa00; color: #000; }
+        input[type=range] { cursor: pointer; width: 120px; accent-color: #ffaa00; }
+        #info {
+            position: absolute; top: 20px; left: 20px; color: #88a; font-size: 13px; line-height: 1.6;
+            background: rgba(0,0,0,0.6); padding: 15px; border-radius: 8px; border: 1px solid #223;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
+</head>
+<body>
+
+    <div id="info">
+        <h3>?? 무제한 360도 회전 시뮬레이터</h3>
+        격자 5칸마다 주황색으로 메인 뼈대가 표시됩니다.<br>
+        상하 각도 제한 없이 우주 공간을 자유롭게 비행하며<br>
+        시공간의 곡률을 관찰할 수 있습니다.<br>
+        (마우스 왼쪽: 회전 | 휠: 줌 | 오른쪽: 이동)
+    </div>
+
+    <div id="ui-container">
+        <div class="control-group">
+            <label for="massSlider">중심 질량: <span id="massValue">80</span></label>
+            <input type="range" id="massSlider" min="10" max="250" value="80">
+        </div>
+        <div class="control-group">
+            <button id="addPlanetBtn">행성 추가</button>
+        </div>
+        <div class="control-group">
+            <button id="resetPlanetsBtn">행성 제거</button>
+        </div>
+        <div class="control-group">
+            <button id="resetViewBtn">시점 초기화</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 기본 설정
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050508, 0.007);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(60, 50, 90);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        // [변경 핵심] TrackballControls 설정
+        const controls = new THREE.TrackballControls(camera, renderer.domElement);
+        controls.rotateSpeed = 2.0;
+        controls.zoomSpeed = 1.2;
+        controls.panSpeed = 0.8;
+        controls.staticMoving = false;
+        controls.dynamicDampingFactor = 0.15;
+
+        // 조명
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        const pointLight = new THREE.PointLight(0xffffff, 1.2);
+        pointLight.position.set(0, 50, 0);
+        scene.add(pointLight);
+
+        // 2. 데이터 관리
+        const planets = [];
+        const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
+
+        function createPlanet(mass, x, y, z, color) {
+            const mat = new THREE.MeshPhongMaterial({ color: color, emissive: 0x111111, shininess: 80 });
+            const mesh = new THREE.Mesh(sphereGeo, mat);
+            scene.add(mesh);
+            return { mesh, mass, baseX: x, baseY: y, baseZ: z };
+        }
+
+        // 초기 행성들
+        planets.push(createPlanet(10, 0, 0, 0, 0x00ffff)); // 중심
+        //planets.push(createPlanet(60, -35, 10, 20, 0xff00ff)); // 분홍
+
+        // 3. 3D 격자 생성 (5번째 선 강조 기능 추가)
+        const gridSize = 64; 
+        const spacing = 5;   
+        const offset = (gridSize * spacing) / 2;
+        
+        const gridGeometry = new THREE.BufferGeometry();
+        const basePositions = [];
+        const colors = []; // 정점의 색상을 담을 배열
+
+        const colorBase = new THREE.Color(0x4477aa);   // 기본 색상: 푸른빛
+        const colorMajor = new THREE.Color(0xffaa00);  // 5번째 선 색상: 주황빛 (대비색)
+
+        for (let x = 0; x < gridSize; x++) {
+            for (let y = 0; y < gridSize; y++) {
+                for (let z = 0; z < gridSize; z++) {
+                    const px = x * spacing - offset, py = y * spacing - offset, pz = z * spacing - offset;
+                    
+                    // X축 선분 추가 (Y와 Z가 모두 5의 배수일 때 강조)
+                    if (x < gridSize - 1) {
+                        basePositions.push(px, py, pz, px + spacing, py, pz);
+                        const isMajor = (y % 3 === 0 && z % 3 === 0);
+                        const c = isMajor ? colorMajor : colorBase;
+                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b); // 선의 양 끝점에 색상 지정
+                    }
+                    // Y축 선분 추가 (X와 Z가 모두 5의 배수일 때 강조)
+                    if (y < gridSize - 1) {
+                        basePositions.push(px, py, pz, px, py + spacing, pz);
+                        const isMajor = (x % 3 === 0 && z % 3 === 0);
+                        const c = isMajor ? colorMajor : colorBase;
+                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+                    }
+                    // Z축 선분 추가 (X와 Y가 모두 5의 배수일 때 강조)
+                    if (z < gridSize - 1) {
+                        basePositions.push(px, py, pz, px, py, pz + spacing);
+                        const isMajor = (x % 3 === 0 && y % 3 === 0);
+                        const c = isMajor ? colorMajor : colorBase;
+                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+                    }
+                }
+            }
+        }
+        
+        gridGeometry.setAttribute('position', new THREE.Float32BufferAttribute(basePositions, 3));
+        gridGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); // 색상 속성 등록
+        
+        // vertexColors: true 옵션으로 선마다 다른 색상이 나타나게 합니다.
+        const gridMaterial = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.45 });
+        const gridLines = new THREE.LineSegments(gridGeometry, gridMaterial);
+        scene.add(gridLines);
+
+        // 4. 물리 계산 로직
+        function getDistortedPos(bx, by, bz) {
+            let tx = bx, ty = by, tz = bz;
+            planets.forEach(p => {
+                const dx = p.baseX - bx, dy = p.baseY - by, dz = p.baseZ - bz;
+                const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                if (dist < 0.1) return;
+                let pull = (p.mass * 2.2) / (dist + 5);
+                if (pull > dist * 0.9) pull = dist * 0.9;
+                tx += (dx / dist) * pull; ty += (dy / dist) * pull; tz += (dz / dist) * pull;
+            });
+            return { x: tx, y: ty, z: tz };
+        }
+
+        function update() {
+            const posAttr = gridGeometry.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                const p = getDistortedPos(basePositions[i*3], basePositions[i*3+1], basePositions[i*3+2]);
+                posAttr.setXYZ(i, p.x, p.y, p.z);
+            }
+            posAttr.needsUpdate = true;
+            planets.forEach(p => {
+                const d = getDistortedPos(p.baseX, p.baseY, p.baseZ);
+                p.mesh.position.set(d.x, d.y, d.z);
+                const r = Math.cbrt(p.mass) * 0.6;
+                p.mesh.scale.set(r, r, r);
+            });
+        }
+
+        // 5. 이벤트
+        document.getElementById('massSlider').addEventListener('input', (e) => {
+            planets[0].mass = parseFloat(e.target.value);
+            document.getElementById('massValue').innerText = planets[0].mass;
+            update();
+        });
+
+        document.getElementById('addPlanetBtn').addEventListener('click', () => {
+            planets.push(createPlanet(Math.random()*1000+20, (Math.random()-0.5)*100, (Math.random()-0.5)*100, (Math.random()-0.5)*100, Math.random()*0xffffff));
+            update();
+        });
+
+        document.getElementById('resetPlanetsBtn').addEventListener('click', () => {
+            while(planets.length > 1) scene.remove(planets.pop().mesh);
+            update();
+        });
+
+        document.getElementById('resetViewBtn').addEventListener('click', () => {
+            camera.position.set(60, 50, 90);
+            controls.reset();
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            controls.handleResize();
+        });
+
+        update();
+
+        // 6. 렌더링 루프 (controls.update()가 반드시 필요합니다)
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update(); // TrackballControls의 핵심
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

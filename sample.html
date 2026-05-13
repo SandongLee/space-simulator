@@ -221,7 +221,8 @@
         });
 
         document.getElementById('addPlanetBtn').addEventListener('click', () => {
-            planets.push(createPlanet(Math.random()*1000+20, (Math.random()-0.5)*100, (Math.random()-0.5)*100, (Math.random()-0.5)*100, Math.random()*0xffffff));
+            const newPlanet = createPlanet(Math.random()*1000+20, (Math.random()-0.5)*100, (Math.random()-0.5)*100, (Math.random()-0.5)*100, Math.random()*0xffffff);
+            planets.push(newPlanet);
             createLabel(newPlanet);
             update();
         });

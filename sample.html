@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>360도 자유 회전 시공간 곡률 시뮬레이터 (격자 강조)</title>
+    <title>360도 자유 회전 시공간 시뮬레이터 (격자 강조)</title>
     <style>
         body { margin: 0; overflow: hidden; background-color: #050508; font-family: sans-serif; }
         #ui-container {
@@ -14,9 +14,9 @@
         }
         .control-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
         label { font-size: 14px; color: #aaa; }
-        span { color: #ffaa00; font-weight: bold; }
+        span { color: #ffffff; font-weight: bold; }
         button {
-            background: #2a2a3a; color: #ffaa00; border: 1px solid #445; padding: 10px 16px;
+            background: #2a2a3a; color: #aaccff; border: 1px solid #445; padding: 10px 16px;
             border-radius: 6px; cursor: pointer; transition: all 0.3s ease; font-weight: bold;
         }
         button:hover { background: #ffaa00; color: #000; }
@@ -32,8 +32,8 @@
 <body>
 
     <div id="info">
-        <h3>🚀 우주 행성간 질량에 따른 시공간 곡률 시뮬레이터(무제한 360도 회전 )</h3>
-        격자 3칸마다 주황색으로 메인 뼈대가 표시됩니다.<br>
+        <h3>?? 무제한 360도 회전 시뮬레이터</h3>
+        격자 5칸마다 주황색으로 메인 뼈대가 표시됩니다.<br>
         상하 각도 제한 없이 우주 공간을 자유롭게 비행하며<br>
         시공간의 곡률을 관찰할 수 있습니다.<br>
         (마우스 왼쪽: 회전 | 휠: 줌 | 오른쪽: 이동)
@@ -106,8 +106,10 @@
         const basePositions = [];
         const colors = []; // 정점의 색상을 담을 배열
 
-        const colorBase = new THREE.Color(0x4477aa);   // 기본 색상: 푸른빛
-        const colorMajor = new THREE.Color(0xffaa00);  // 5번째 선 색상: 주황빛 (대비색)
+        const colorBase   = new THREE.Color(0x4477aa);  // 보조선: 밝은 파랑
+        const colorMajorX = new THREE.Color(0xff4444);  // X축 강조: 빨강
+        const colorMajorY = new THREE.Color(0x44ff88);  // Y축 강조: 초록
+        const colorMajorZ = new THREE.Color(0xffff00);  // Z축 강조: 노랑
 
         for (let x = 0; x < gridSize; x++) {
             for (let y = 0; y < gridSize; y++) {
@@ -118,21 +120,21 @@
                     if (x < gridSize - 1) {
                         basePositions.push(px, py, pz, px + spacing, py, pz);
                         const isMajor = (y % 3 === 0 && z % 3 === 0);
-                        const c = isMajor ? colorMajor : colorBase;
-                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b); // 선의 양 끝점에 색상 지정
+                        const c = isMajor ? colorMajorX : colorBase;
+                        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
                     }
-                    // Y축 선분 추가 (X와 Z가 모두 5의 배수일 때 강조)
+                    // Y축 선분 추가
                     if (y < gridSize - 1) {
                         basePositions.push(px, py, pz, px, py + spacing, pz);
                         const isMajor = (x % 3 === 0 && z % 3 === 0);
-                        const c = isMajor ? colorMajor : colorBase;
+                        const c = isMajor ? colorMajorY : colorBase;
                         colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
                     }
-                    // Z축 선분 추가 (X와 Y가 모두 5의 배수일 때 강조)
+                    // Z축 선분 추가
                     if (z < gridSize - 1) {
                         basePositions.push(px, py, pz, px, py, pz + spacing);
                         const isMajor = (x % 3 === 0 && y % 3 === 0);
-                        const c = isMajor ? colorMajor : colorBase;
+                        const c = isMajor ? colorMajorZ : colorBase;
                         colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
                     }
                 }
